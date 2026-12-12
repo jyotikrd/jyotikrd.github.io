@@ -204,7 +204,7 @@
             "ICML": { abstract:"2027-01-14", deadline:"2027-01-22", date:"July 31-August 6, 2027", place:"Rio de Janeiro, Brazil", link:"https://icml.cc/Conferences/2027/Dates" },
             "ICDCS": { abstract:"2027-01-06", deadline:"2027-01-13", date:"July 5–8, 2027", place:"Melbourne, Australia", link:"https://icdcs2027.icdcs.org" },
             "HPDC": { abstract:"2027-01-11", deadline:"2027-01-18", date:"June 7-9, 2027", place:"Atlanta, GA, USA", link:"https://hpdc.sci.utah.edu/2027/" },
-			"KDD": { abstract:"2027-01-18", deadline:"2027-01-25", date:"August 1-5, 2027", place:"San Jose, CA, USA", link:"https://kdd2027.kdd.org/research-track-call-for-papers/" },
+			//"KDD": { abstract:"2027-01-18", deadline:"2027-01-25", date:"August 1-5, 2027", place:"San Jose, CA, USA", link:"https://kdd2027.kdd.org/research-track-call-for-papers/" },
             
             // February
             "ICS": { abstract:"2026-02-02", deadline:"2026-02-09", date:"July 6-9, 2026", place:"Belfast, Northern Ireland, UK", link:"https://dipsa-qub.github.io/ICS2026-webpage/" },
@@ -226,9 +226,15 @@
             
             //July
             "HiPC": { abstract:"2026-07-01", deadline:"2026-07-08", date:"December 16-19, 2026", place:"Bengaluru, India", link:"https://hipc.org/" }, 
-            "KDD": { abstract:"2026-07-19", deadline:"2026-07-26", date:"August 1-5, 2027", place:"San Jose, CA, USA", link:"https://kdd2027.kdd.org/research-track-call-for-papers/#july_cycle" },
+            //"KDD": { abstract:"2026-07-19", deadline:"2026-07-26", date:"August 1-5, 2027", place:"San Jose, CA, USA", link:"https://kdd2027.kdd.org/research-track-call-for-papers/#july_cycle" },
             "AAAI": { abstract:"2026-07-21", deadline:"2026-07-28", date:"February 16-23, 2027", place:"Montréal, Canada", link:"https://aaai.org/conference/aaai/aaai-27/" },
             "HPCA": { abstract:"2026-07-24", deadline:"2026-07-31", date:"March 20-24, 2027", place:"Sydney, Australia", link:"https://2027.hpca-conf.org" },
+		
+			 // Multi-cycle conferences: use an array. The card shows the next open cycle and lists the other cycle(s) in its Note line.
+			 "KDD": [ 
+				 { cycle:"July cycle",    abstract:"2026-07-19", deadline:"2026-07-26", date:"August 1-5, 2027", place:"San Jose, CA, USA", link:"https://kdd2027.kdd.org/research-track-call-for-papers/#july_cycle" },
+				 { cycle:"January cycle", abstract:"2027-01-18", deadline:"2027-01-25", date:"August 1-5, 2027", place:"San Jose, CA, USA", link:"https://kdd2027.kdd.org/research-track-call-for-papers/" },
+			 ],
             
             //August
             "EACL": { abstract:"2026-08-03", deadline:"2026-08-03", date:"March 9-14, 2026", place:"Athens, Greece", link:"https://2027.eacl.org" },
@@ -314,9 +320,25 @@
 
             // Populate allConfs directly from VERIFIED data
             allConfs = MASTER.map(m => {
-                if (VERIFIED[m.id]) {
-                    return { ...m, ...VERIFIED[m.id], source: 'live' };
-                }
+                //if (VERIFIED[m.id]) {
+                //    return { ...m, ...VERIFIED[m.id], source: 'live' };
+                //}
+				
+				const v = VERIFIED[m.id];
+				if (Array.isArray(v) && v.length) {
+					// Pick the next cycle whose full-paper deadline hasn't passed; else the latest one
+					const cycles = [...v].sort((a, b) => (a.deadline || '').localeCompare(b.deadline || ''));
+					const active = cycles.find(cy => !isPast(cy.deadline)) || cycles[cycles.length - 1];
+					const others = cycles.filter(cy => cy !== active)
+						.map(cy => `${cy.cycle || 'Other cycle'}: ${fmtDate(cy.abstract)} / ${fmtDate(cy.deadline)}`);
+					const note = [active.note, ...others].filter(Boolean).join('<br>');
+					return { ...m, ...active, note, source: 'live' };
+				}
+				
+				if (v) {
+					return { ...m, ...v, source: 'live' };
+				}
+				
                 return { ...m, abstract:'TBA', deadline:'TBA', date:'TBA', place:'TBA', link:'', source:'fail' };
             });
 

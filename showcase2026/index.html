@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ECE 425/525 Final Project Showcase · Fall 2026</title>
+<link rel="artifact-thumbnail" href="img/thumb.jpg">
+<meta property="og:image" content="img/thumb.jpg">
 <meta name="claude:search" content="A course showcase website for a university deep learning class, styled like the instructor's academic homepage with a navy sidebar. Visitors watch a highlight video, flip through an embedded page-turning project magazine, browse fifteen student projects grouped into six themes with illustrations and demo video slots, and open a photo gallery from showcase day.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -183,11 +185,12 @@ details[open] summary { margin-bottom: .4rem; }
 </style>
 <section class="block" id="projects">
 <h2>Projects by theme</h2>
-<p class="lead">Fifteen projects in six themes. Each card has space for the team’s 5-minute demo video, the team, a plain-words summary and the full abstract.</p>
+<p class="lead">Fifteen projects in six themes. Each card has the team’s 5-minute captioned demo video, the team, a plain-words summary and the full abstract.</p>
 <div class="filters" role="group" aria-label="Filter by theme">
 <button class="chip active" data-f="all">All 15 projects</button><button class="chip" data-f="0">1 · Scientific &amp; Industrial Applications</button><button class="chip" data-f="1">2 · Federated Learning</button><button class="chip" data-f="2">3 · Inside Language Models: Interpretability &amp; RAG</button><button class="chip" data-f="3">4 · Vision-Language-Action Models &amp; Robotics</button><button class="chip" data-f="4">5 · Efficient AI &amp; Hardware Design</button><button class="chip" data-f="5">6 · Healthcare &amp; Wearable Sensing</button>
 <label class="search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input id="psearch" type="search" placeholder="Search a project, student or topic" aria-label="Search projects"></label>
 </div>
+<script>/* one demo plays at a time */document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()})},true);</script>
 <p class="empty" id="pempty" hidden>No project matches that search.</p>
 <section class="theme" id="theme-1" data-theme="0">
 <div class="theme-head">
@@ -526,77 +529,92 @@ body.dark-theme .theme-mag { color: #fff; }
 {
 "id": "P03",
 "theme": 0,
-"demo": ""
+"demo": "media/demos/P03.mp4",
+"poster": "media/demos/P03.jpg"
 },
 {
 "id": "P06",
 "theme": 0,
-"demo": ""
+"demo": "media/demos/P06.mp4",
+"poster": "media/demos/P06.jpg"
 },
 {
 "id": "P12",
 "theme": 1,
-"demo": ""
+"demo": "media/demos/P12.mp4",
+"poster": "media/demos/P12.jpg"
 },
 {
 "id": "P13",
 "theme": 1,
-"demo": ""
+"demo": "media/demos/P13.mp4",
+"poster": "media/demos/P13.jpg"
 },
 {
 "id": "P07",
 "theme": 2,
-"demo": ""
+"demo": "media/demos/P07.mp4",
+"poster": "media/demos/P07.jpg"
 },
 {
 "id": "P09",
 "theme": 2,
-"demo": ""
+"demo": "media/demos/P09.mp4",
+"poster": "media/demos/P09.jpg"
 },
 {
 "id": "P01",
 "theme": 3,
-"demo": ""
+"demo": "media/demos/P01.mp4",
+"poster": "media/demos/P01.jpg"
 },
 {
 "id": "P11",
 "theme": 3,
-"demo": ""
+"demo": "media/demos/P11.mp4",
+"poster": "media/demos/P11.jpg"
 },
 {
 "id": "P14",
 "theme": 3,
-"demo": ""
+"demo": "media/demos/P14.mp4",
+"poster": "media/demos/P14.jpg"
 },
 {
 "id": "P04",
 "theme": 4,
-"demo": ""
+"demo": "media/demos/P04.mp4",
+"poster": "media/demos/P04.jpg"
 },
 {
 "id": "P08",
 "theme": 4,
-"demo": ""
+"demo": "media/demos/P08.mp4",
+"poster": "media/demos/P08.jpg"
 },
 {
 "id": "P10",
 "theme": 4,
-"demo": ""
+"demo": "media/demos/P10.mp4",
+"poster": "media/demos/P10.jpg"
 },
 {
 "id": "P02",
 "theme": 5,
-"demo": ""
+"demo": "media/demos/P02.mp4",
+"poster": "media/demos/P02.jpg"
 },
 {
 "id": "P05",
 "theme": 5,
-"demo": ""
+"demo": "media/demos/P05.mp4",
+"poster": "media/demos/P05.jpg"
 },
 {
 "id": "P15",
 "theme": 5,
-"demo": ""
+"demo": "media/demos/P15.mp4",
+"poster": "media/demos/P15.jpg"
 }
 ];
 const GALLERY=[{"f": "g01.jpg", "c": "The Fall 2026 class of ECE 425/525"}, {"f": "g02.jpg", "c": "Waving goodbye to the semester"}, {"f": "g03.jpg", "c": "Dr. Dass opens the floor for questions"}, {"f": "g04.jpg", "c": "Kicking off the showcase"}, {"f": "g05.jpg", "c": "The audience follows a demo"}, {"f": "g06.jpg", "c": "A full house in ECE FORGE"}, {"f": "g07.jpg", "c": "A question for the SensorDrop team"}, {"f": "g08.jpg", "c": "SensorDrop (P15) answers a question"}, {"f": "g09.jpg", "c": "SmolVLA Toolkit (P01) in the hot seat"}, {"f": "g10.jpg", "c": "SurgCLIP Explorer (P02) during Q&A"}, {"f": "g11.jpg", "c": "The P05 team beside their demo"}, {"f": "g12.jpg", "c": "VLA Explorer (P11) with their red-cup scene"}, {"f": "g13.jpg", "c": "Inside a Prediction (P09) and their title slide"}, {"f": "g14.jpg", "c": "VLSI Design Agent (P04) sets out its motivation"}, {"f": "g15.jpg", "c": "Watching the Efficient Transformers Explorer"}, {"f": "g16.jpg", "c": "Moderating the live Q&A"}, {"f": "g18.jpg", "c": "Students following along in the booklet"}];</script>
@@ -624,7 +642,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 PROJECTS.forEach(p=>{
   if(!p.demo)return;
   const box=document.querySelector(`.demo[data-pid="${p.id}"]`);if(!box)return;
-  const el=/\.(mp4|webm)(\?|$)/i.test(p.demo)?Object.assign(document.createElement('video'),{controls:true,preload:'metadata',src:p.demo}):Object.assign(document.createElement('iframe'),{src:p.demo,allowFullscreen:true,title:p.id+' demo video'});
+  const el=/\.(mp4|webm)(\?|$)/i.test(p.demo)?Object.assign(document.createElement('video'),{controls:true,preload:'none',playsInline:true,src:p.demo,poster:p.poster||''}):Object.assign(document.createElement('iframe'),{src:p.demo,allowFullscreen:true,title:p.id+' demo video'});
   if(el.tagName==='IFRAME')el.setAttribute('allow','autoplay; fullscreen; picture-in-picture');
   box.querySelector('.demo-ph').remove();box.appendChild(el);
 });

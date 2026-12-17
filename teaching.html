@@ -283,6 +283,20 @@
             border-color: #0c2340;
         }
 
+        /* Course editions (one row per term) */
+        .editions { border-top: 1px solid #e5e7eb; position: relative; z-index: 2; }
+        .edition { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.9rem 0; border-bottom: 1px solid #e5e7eb; }
+        .edition:last-child { border-bottom: 0; padding-bottom: 0; }
+        .ed-term { flex: 0 0 210px; font-weight: 700; color: #0c2340; }
+        .ed-tag { display: inline-block; margin-left: 6px; background: #ab0520; color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; vertical-align: middle; }
+        .featured-course .editions, .featured-course .edition { border-color: rgba(255,255,255,0.15); }
+        .featured-course .ed-term { color: #fff; }
+        .r-pending { cursor: default; opacity: 0.6; border-style: dashed !important; }
+        .standard-course .r-pending:hover { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
+        .featured-course .r-pending:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
+        .standard-course .r-showcase { background: #ab0520; color: #fff; border-color: #ab0520; }
+        .standard-course .r-showcase:hover { background: #0c2340; border-color: #0c2340; color: #fff; }
+
         /* Timeline Layout (Past Experience) */
         .timeline {
             position: relative;
@@ -403,6 +417,7 @@
             .stats-container { grid-template-columns: 1fr; gap: 1rem; }
             .ta-grid { grid-template-columns: 1fr; }
             .tl-header { flex-direction: column; }
+            .ed-term { flex-basis: 100%; }
         }
     </style>
 </head>
@@ -453,30 +468,71 @@
             <h2>University of Arizona</h2>
         </div>
 
-		        <div class="featured-course">
-		            <span class="course-term">Spring 2025, Current: Spring 2026</span>
-		            <div class="course-code">ECE 274A</div>
-		            <div class="course-title">Digital Logic</div>
-		            <p style="margin-bottom: 1.5rem; font-size: 0.95rem; opacity: 0.9; max-width: 80%;">
-		                Covers fundamental principles of digital system design, including Boolean algebra, logic gates, and finite state machines. Students gain hands-on experience designing and implementing custom hardware architectures using Hardware Description Languages (HDL).
-		            </p>
-		            <div class="resource-links">
-		                <a href="documents/Syllabus-ECE274A-SP25-DigitalLogic.pdf" target="_blank" class="r-btn"><i class="fas fa-file-alt"></i> Syllabus</a>
-		            </div>
-		        </div>
-				
-				<div class="standard-course">
-				            <span class="course-term">Fall 2025, Upcoming: Fall 2026</span>
-				            <div class="course-code">ECE 425/525</div>
-				            <div class="course-title">Introduction to Deep Learning:<br>An Engineering Perspective</div>
-				             <p style="margin-bottom: 1.5rem; font-size: 0.95rem; color: #4b5563; max-width: 80%;">
-				                Offering a brand new engineering-focused approach to deep learning, designed to bridge the gap between theory, implementation of neural networks, modern architectures like Transformers and practical hardware/systems engineering deployment.
-				            </p>
-				            <div class="resource-links">
-				                <a href="documents/Syllabus-ECE425525-FA25-DeepLearning.pdf" target="_blank" class="r-btn"><i class="fas fa-file-pdf"></i> Syllabus</a>
-				                <a href="documents/ECE425-525-DeepLearningFlyer.pdf" target="_blank" class="r-btn"><i class="fas fa-bullhorn"></i> New Course Flyer</a>
-				            </div>
-				        </div>
+        <!-- ECE 274A: one row per edition, newest first -->
+        <div class="featured-course">
+            <span class="course-term">Upcoming: Spring 2027</span>
+            <div class="course-code">ECE 274A</div>
+            <div class="course-title">Digital Logic</div>
+            <p style="margin-bottom: 1.5rem; font-size: 0.95rem; opacity: 0.9; max-width: 80%;">
+                Covers fundamental principles of digital system design, including Boolean algebra, logic gates, and finite state machines. Students gain hands-on experience designing and implementing custom hardware architectures using Hardware Description Languages (HDL).
+            </p>
+            <div class="editions">
+                <div class="edition">
+                    <div class="ed-term">Spring 2027 <span class="ed-tag">Upcoming</span></div>
+                    <div class="resource-links">
+                        <span class="r-btn r-pending"><i class="fas fa-file-alt"></i> Syllabus coming soon</span>
+                        <!-- When ready, replace the line above with:
+                        <a href="documents/Syllabus-ECE274A-SP27-DigitalLogic.pdf" target="_blank" class="r-btn"><i class="fas fa-file-alt"></i> Syllabus</a> -->
+                    </div>
+                </div>
+                <div class="edition">
+                    <div class="ed-term">Spring 2026</div>
+                    <div class="resource-links">
+                        <span class="r-btn r-pending"><i class="fas fa-file-alt"></i> Syllabus coming soon</span>
+                        <!-- When ready, replace the line above with:
+                        <a href="documents/Syllabus-ECE274A-SP26-DigitalLogic.pdf" target="_blank" class="r-btn"><i class="fas fa-file-alt"></i> Syllabus</a> -->
+                    </div>
+                </div>
+                <div class="edition">
+                    <div class="ed-term">Spring 2025</div>
+                    <div class="resource-links">
+                        <a href="documents/Syllabus-ECE274A-SP25-DigitalLogic.pdf" target="_blank" class="r-btn"><i class="fas fa-file-alt"></i> Syllabus</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECE 425/525: general course flyer, then each Fall edition with Syllabus and Project Showcase, newest first -->
+        <div class="standard-course">
+            <span class="course-term">Fall 2025 · Fall 2026</span>
+            <div class="course-code">ECE 425/525</div>
+            <div class="course-title">Introduction to Deep Learning:<br>An Engineering Perspective</div>
+            <p style="margin-bottom: 1.5rem; font-size: 0.95rem; color: #4b5563; max-width: 80%;">
+                Offering a brand new engineering-focused approach to deep learning, designed to bridge the gap between theory, implementation of neural networks, modern architectures like Transformers and practical hardware/systems engineering deployment.
+            </p>
+            <div class="resource-links" style="margin-bottom: 1.2rem;">
+                <a href="documents/ECE425-525-DeepLearningFlyer.pdf" target="_blank" class="r-btn"><i class="fas fa-bullhorn"></i> Course Flyer</a>
+            </div>
+            <div class="editions">
+                <div class="edition">
+                    <div class="ed-term">Fall 2026</div>
+                    <div class="resource-links">
+                        <span class="r-btn r-pending"><i class="fas fa-file-pdf"></i> Syllabus coming soon</span>
+                        <!-- When ready: <a href="documents/Syllabus-ECE425525-FA26-DeepLearning.pdf" target="_blank" class="r-btn"><i class="fas fa-file-pdf"></i> Syllabus</a> -->
+                        <a href="showcase2026/index.html" class="r-btn r-showcase"><i class="fas fa-star"></i> Project Showcase</a>
+                    </div>
+                </div>
+                <div class="edition">
+                    <div class="ed-term">Fall 2025</div>
+                    <div class="resource-links">
+                        <a href="documents/Syllabus-ECE425525-FA25-DeepLearning.pdf" target="_blank" class="r-btn"><i class="fas fa-file-pdf"></i> Syllabus</a>
+                        <span class="r-btn r-pending"><i class="fas fa-star"></i> Project Showcase coming soon</span>
+                        <!-- When ready: <a href="showcase2025/index.html" class="r-btn r-showcase"><i class="fas fa-star"></i> Project Showcase</a> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
 
 
         <!-- Instructor Timeline (TAMU) -->

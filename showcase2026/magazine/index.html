@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECE 425/525 Showcase booklet, illustrated edition</title>
+<meta name="claude:search" content="A page-turning flipbook of a 46-page illustrated, magazine-style university course booklet presenting fifteen student deep learning projects in six themes, each with an explanatory illustration opposite its abstract. Readers flip through two-page spreads, jump to any project from a searchable contents panel or thumbnail strip, zoom into a page and go fullscreen. Navy and red design, like an online magazine or digital brochure viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#0C234B;--deep:#071733;--red:#AB0520;--ink:#fff;--soft:#C9D6E6;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 40%,#173A70 0%,var(--navy) 55%,var(--deep) 100%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(7,23,51,.92);border-bottom:3px solid var(--red);backdrop-filter:blur(6px)}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
+.brand b{font:800 16px Montserrat,Inter,sans-serif}
+.brand span{font-size:12.5px;color:var(--soft)}
+.tb{display:flex;align-items:center;gap:4px}
+.ib{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.ib:hover{background:rgba(255,255,255,.1)}
+.ib[aria-pressed=true]:not(#snd){background:var(--red)}
+.ib svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.count{font:600 14px Inter;min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.brand span{display:none}.count{min-width:62px;font-size:13px}.hide-s{display:none}}
+</style>
+<header>
+<div class="brand"><b>ECE 425/525 Final Project Showcase</b><span>Introduction to Deep Learning · Illustrated edition · University of Arizona</span></div>
+<div class="tb">
+<button class="ib" id="toc" aria-label="Contents and search" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+<button class="ib" id="thumbs" aria-label="Page thumbnails" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+<button class="ib" id="snd" aria-label="Page-turn sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mute" d="m16 9 6 6m0-6-6 6" style="display:none"/></svg></button>
+<button class="ib" id="zoom" aria-label="Zoom into this page"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg></button>
+<button class="ib hide-s" id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+</header>
+
+<style>
+main{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:14px 8px 70px;min-height:calc(100dvh - 63px)}
+#wrap{width:min(calc(100vw - 120px),calc((100dvh - 150px) * 1.5455));flex:none}
+.page{background:#fff;overflow:hidden}
+.page img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.nav{flex:none;width:48px;height:96px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.nav:hover{background:var(--red)}
+.nav:disabled{opacity:.25;pointer-events:none}
+.nav svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;background:linear-gradient(transparent,rgba(7,23,51,.95) 40%)}
+.bar input{width:min(420px,60vw);accent-color:var(--red)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600}
+.fallback{display:grid;gap:18px;justify-items:center;width:min(100%,816px)}
+.fallback img{width:100%;height:auto;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.sb{display:none;width:44px;height:44px;border-radius:10px;place-items:center;background:rgba(255,255,255,.1)}
+.sb svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:640px){#wrap{width:min(calc(100vw - 24px),calc((100dvh - 150px) * .7727))}.nav{display:none}.sb{display:grid}main{padding-inline:12px}.bar input{width:38vw}}
+</style>
+<main>
+<button class="nav" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<div id="wrap"><div id="book">
+<div class="page" data-density="hard"><img src="pages/p01.jpg" alt="Booklet page 1: Cover"></div>
+<div class="page"><img src="pages/p02.jpg" alt="Booklet page 2: Contents"></div>
+<div class="page"><img src="pages/p03.jpg" alt="Booklet page 3: Showcase day"></div>
+<div class="page"><img src="pages/p04.jpg" alt="Booklet page 4: Section 1 · Scientific &amp; Industrial Applications"></div>
+<div class="page"><img data-src="pages/p05.jpg" alt="Booklet page 5: Scientific &amp; Industrial Applications · in this section"></div>
+<div class="page"><img data-src="pages/p06.jpg" alt="Booklet page 6: P03 · PINN Playground: Learning Physics-Informed Neural Networks Through Interactive Visualization and Experimentation"></div>
+<div class="page"><img data-src="pages/p07.jpg" alt="Booklet page 7: P03 · abstract"></div>
+<div class="page"><img data-src="pages/p08.jpg" alt="Booklet page 8: P06 · Haul Control: AI in Mining with Interactive 3D Mining Truck Visualization"></div>
+<div class="page"><img data-src="pages/p09.jpg" alt="Booklet page 9: P06 · abstract"></div>
+<div class="page"><img data-src="pages/p10.jpg" alt="Booklet page 10: Section 2 · Federated Learning"></div>
+<div class="page"><img data-src="pages/p11.jpg" alt="Booklet page 11: Federated Learning · in this section"></div>
+<div class="page"><img data-src="pages/p12.jpg" alt="Booklet page 12: P12 · Federated Learning Explorer: An Interactive Platform for Teaching Federated Learning"></div>
+<div class="page"><img data-src="pages/p13.jpg" alt="Booklet page 13: P12 · abstract"></div>
+<div class="page"><img data-src="pages/p14.jpg" alt="Booklet page 14: P13 · SatFL Explorer: An Interactive Toolkit for Understanding Federated Learning in Satellite Networks"></div>
+<div class="page"><img data-src="pages/p15.jpg" alt="Booklet page 15: P13 · abstract"></div>
+<div class="page"><img data-src="pages/p16.jpg" alt="Booklet page 16: Section 3 · Inside Language Models: Interpretability &amp; RAG"></div>
+<div class="page"><img data-src="pages/p17.jpg" alt="Booklet page 17: Inside Language Models: Interpretability &amp; RAG · in this section"></div>
+<div class="page"><img data-src="pages/p18.jpg" alt="Booklet page 18: P07 · ECE Learning Advisor: An Inspectable RAG System"></div>
+<div class="page"><img data-src="pages/p19.jpg" alt="Booklet page 19: P07 · abstract"></div>
+<div class="page"><img data-src="pages/p20.jpg" alt="Booklet page 20: P09 · Inside a Prediction: An Interactive Tool for Learning How Transformers Predict the Next Token"></div>
+<div class="page"><img data-src="pages/p21.jpg" alt="Booklet page 21: P09 · abstract"></div>
+<div class="page"><img data-src="pages/p22.jpg" alt="Booklet page 22: Section 4 · Vision-Language-Action Models &amp; Robotics"></div>
+<div class="page"><img data-src="pages/p23.jpg" alt="Booklet page 23: Vision-Language-Action Models &amp; Robotics · in this section"></div>
+<div class="page"><img data-src="pages/p24.jpg" alt="Booklet page 24: P01 · SmolVLA Toolkit: An Interactive Visual Explainer for Quantized Vision-Language-Action Policies"></div>
+<div class="page"><img data-src="pages/p25.jpg" alt="Booklet page 25: P01 · abstract"></div>
+<div class="page"><img data-src="pages/p26.jpg" alt="Booklet page 26: P11 · VLA Explorer: Connecting Visual Evidence, Language, and Action"></div>
+<div class="page"><img data-src="pages/p27.jpg" alt="Booklet page 27: P11 · abstract"></div>
+<div class="page"><img data-src="pages/p28.jpg" alt="Booklet page 28: P14 · VLA Model Explorer and Visualizer: An Interactive Visualization Toolkit for Vision-Language-Action Models"></div>
+<div class="page"><img data-src="pages/p29.jpg" alt="Booklet page 29: P14 · abstract"></div>
+<div class="page"><img data-src="pages/p30.jpg" alt="Booklet page 30: Section 5 · Efficient AI &amp; Hardware Design"></div>
+<div class="page"><img data-src="pages/p31.jpg" alt="Booklet page 31: Efficient AI &amp; Hardware Design · in this section"></div>
+<div class="page"><img data-src="pages/p32.jpg" alt="Booklet page 32: P04 · VLSI Design Agent: An Interactive Toolkit for Verilog Generation and Verification"></div>
+<div class="page"><img data-src="pages/p33.jpg" alt="Booklet page 33: P04 · abstract"></div>
+<div class="page"><img data-src="pages/p34.jpg" alt="Booklet page 34: P08 · Hardware-Friendly Transformer Explorer"></div>
+<div class="page"><img data-src="pages/p35.jpg" alt="Booklet page 35: P08 · abstract"></div>
+<div class="page"><img data-src="pages/p36.jpg" alt="Booklet page 36: P10 · EdgeVLM Lab: Exploring How Accelerator Design Choices Shape Vision-Language Model Latency on an Edge FPGA"></div>
+<div class="page"><img data-src="pages/p37.jpg" alt="Booklet page 37: P10 · abstract"></div>
+<div class="page"><img data-src="pages/p38.jpg" alt="Booklet page 38: Section 6 · Healthcare &amp; Wearable Sensing"></div>
+<div class="page"><img data-src="pages/p39.jpg" alt="Booklet page 39: Healthcare &amp; Wearable Sensing · in this section"></div>
+<div class="page"><img data-src="pages/p40.jpg" alt="Booklet page 40: P02 · SurgCLIP Explorer: Interactive Surgical Scene Recognition and Class-Specific Grad-CAM"></div>
+<div class="page"><img data-src="pages/p41.jpg" alt="Booklet page 41: P02 · abstract"></div>
+<div class="page"><img data-src="pages/p42.jpg" alt="Booklet page 42: P05 · Visualizing Multimodal Medical Transformer Models"></div>
+<div class="page"><img data-src="pages/p43.jpg" alt="Booklet page 43: P05 · abstract"></div>
+<div class="page"><img data-src="pages/p44.jpg" alt="Booklet page 44: P15 · SensorDrop: Exploring Wearable Activity Recognition Under Missing Sensors"></div>
+<div class="page"><img data-src="pages/p45.jpg" alt="Booklet page 45: P15 · abstract"></div>
+<div class="page" data-density="hard"><img data-src="pages/p46.jpg" alt="Booklet page 46: Thank you"></div>
+</div></div>
+<button class="nav" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<div class="loading" id="loading">Opening the booklet…</div>
+</main>
+<div class="bar"><button class="sb" id="sprev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span class="count" id="count">1 / 46</span><input type="range" id="slider" min="1" max="46" value="1" aria-label="Go to page"><button class="sb" id="snext" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+
+<style>
+aside{position:fixed;top:63px;bottom:0;left:0;z-index:30;width:min(400px,92vw);background:#0A1D40;border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column}
+aside.open{transform:none}
+aside h2{margin:0;padding:16px 18px 8px;font:800 18px Montserrat,Inter,sans-serif}
+aside input{margin:0 18px 10px;padding:10px 12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07)}
+aside ol{list-style:none;margin:0;padding:0 8px 18px;overflow-y:auto}
+aside li button{width:100%;text-align:left;display:grid;grid-template-columns:34px 1fr;gap:8px;padding:9px 10px;border-radius:10px}
+aside li button:hover,aside li button.cur{background:rgba(255,255,255,.09)}
+aside .pn{font:700 13px Inter;color:var(--soft);padding-top:2px}
+aside .tt{font-weight:600;font-size:14px;line-height:1.35}
+aside .st{display:block;font-size:12.5px;color:var(--soft);font-weight:500}
+aside li.theme .tt{font:800 14px Montserrat,Inter,sans-serif;color:#fff}
+aside li.theme button{border-left:3px solid var(--red);border-radius:0 10px 10px 0}
+aside .none{padding:10px 18px;color:var(--soft)}
+#strip{position:fixed;left:0;right:0;bottom:62px;z-index:16;display:none;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 14px;background:rgba(7,23,51,.95);border-top:1px solid var(--line)}
+#strip.open{display:flex}
+#strip button{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--soft);padding:4px;border-radius:8px}
+#strip img{width:72px;height:93px;display:block;border-radius:3px;border:2px solid transparent;background:#fff}
+#strip button.cur img{border-color:var(--red)}
+#zoomer{position:fixed;inset:0;z-index:40;display:none;background:rgba(4,12,28,.96);overflow:auto}
+#zoomer.open{display:block}
+#zoomer .zi{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:70px 16px 30px}
+#zoomer img{width:min(1000px,100%);height:auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#zclose{position:fixed;top:12px;right:14px;z-index:41;background:var(--red);border-radius:10px;padding:10px 16px;font-weight:700}
+</style>
+<aside id="panel" aria-label="Contents">
+<h2>Contents</h2>
+<input id="q" type="search" placeholder="Search projects, students, topics" aria-label="Search the booklet">
+<ol id="list"></ol>
+</aside>
+<div id="strip" aria-label="Page thumbnails"></div>
+<div id="zoomer" role="dialog" aria-label="Zoomed page"><button id="zclose">Close</button><div class="zi" id="zimgs"></div></div>
+
+<script>const PAGES=[{"n": 1, "l": "Cover"}, {"n": 2, "l": "Contents"}, {"n": 3, "l": "Showcase day"}, {"n": 4, "l": "Section 1 · Scientific & Industrial Applications"}, {"n": 5, "l": "Scientific & Industrial Applications · in this section"}, {"n": 6, "l": "P03 · PINN Playground: Learning Physics-Informed Neural Networks Through Interactive Visualization and Experimentation"}, {"n": 7, "l": "P03 · abstract"}, {"n": 8, "l": "P06 · Haul Control: AI in Mining with Interactive 3D Mining Truck Visualization"}, {"n": 9, "l": "P06 · abstract"}, {"n": 10, "l": "Section 2 · Federated Learning"}, {"n": 11, "l": "Federated Learning · in this section"}, {"n": 12, "l": "P12 · Federated Learning Explorer: An Interactive Platform for Teaching Federated Learning"}, {"n": 13, "l": "P12 · abstract"}, {"n": 14, "l": "P13 · SatFL Explorer: An Interactive Toolkit for Understanding Federated Learning in Satellite Networks"}, {"n": 15, "l": "P13 · abstract"}, {"n": 16, "l": "Section 3 · Inside Language Models: Interpretability & RAG"}, {"n": 17, "l": "Inside Language Models: Interpretability & RAG · in this section"}, {"n": 18, "l": "P07 · ECE Learning Advisor: An Inspectable RAG System"}, {"n": 19, "l": "P07 · abstract"}, {"n": 20, "l": "P09 · Inside a Prediction: An Interactive Tool for Learning How Transformers Predict the Next Token"}, {"n": 21, "l": "P09 · abstract"}, {"n": 22, "l": "Section 4 · Vision-Language-Action Models & Robotics"}, {"n": 23, "l": "Vision-Language-Action Models & Robotics · in this section"}, {"n": 24, "l": "P01 · SmolVLA Toolkit: An Interactive Visual Explainer for Quantized Vision-Language-Action Policies"}, {"n": 25, "l": "P01 · abstract"}, {"n": 26, "l": "P11 · VLA Explorer: Connecting Visual Evidence, Language, and Action"}, {"n": 27, "l": "P11 · abstract"}, {"n": 28, "l": "P14 · VLA Model Explorer and Visualizer: An Interactive Visualization Toolkit for Vision-Language-Action Models"}, {"n": 29, "l": "P14 · abstract"}, {"n": 30, "l": "Section 5 · Efficient AI & Hardware Design"}, {"n": 31, "l": "Efficient AI & Hardware Design · in this section"}, {"n": 32, "l": "P04 · VLSI Design Agent: An Interactive Toolkit for Verilog Generation and Verification"}, {"n": 33, "l": "P04 · abstract"}, {"n": 34, "l": "P08 · Hardware-Friendly Transformer Explorer"}, {"n": 35, "l": "P08 · abstract"}, {"n": 36, "l": "P10 · EdgeVLM Lab: Exploring How Accelerator Design Choices Shape Vision-Language Model Latency on an Edge FPGA"}, {"n": 37, "l": "P10 · abstract"}, {"n": 38, "l": "Section 6 · Healthcare & Wearable Sensing"}, {"n": 39, "l": "Healthcare & Wearable Sensing · in this section"}, {"n": 40, "l": "P02 · SurgCLIP Explorer: Interactive Surgical Scene Recognition and Class-Specific Grad-CAM"}, {"n": 41, "l": "P02 · abstract"}, {"n": 42, "l": "P05 · Visualizing Multimodal Medical Transformer Models"}, {"n": 43, "l": "P05 · abstract"}, {"n": 44, "l": "P15 · SensorDrop: Exploring Wearable Activity Recognition Under Missing Sensors"}, {"n": 45, "l": "P15 · abstract"}, {"n": 46, "l": "Thank you"}], TOC=[{"n": 1, "l": "Cover", "s": ""}, {"n": 2, "l": "Contents", "s": ""}, {"n": 3, "l": "Showcase day", "s": "Photos from Friday, Dec 11"}, {"n": 4, "l": "Scientific & Industrial Applications", "s": "Section 1 of 6", "t": 1}, {"n": 6, "l": "P03 · PINN Playground: Learning Physics-Informed Neural Networks Through Interactive Visualization and Experimentation", "s": "Ziying Jia, Xingzhou Yu, Anh Nguyen · pages 6–7", "k": "Physics-informed neural networks Wave equation Inverse problems DeepONet Scientific machine learning"}, {"n": 8, "l": "P06 · Haul Control: AI in Mining with Interactive 3D Mining Truck Visualization", "s": "Bea Goco, Jordan Hill, Diana Zarif · pages 8–9", "k": "Vision-language-action Large language models Computer vision Autonomous haulage Mining"}, {"n": 10, "l": "Federated Learning", "s": "Section 2 of 6", "t": 1}, {"n": 12, "l": "P12 · Federated Learning Explorer: An Interactive Platform for Teaching Federated Learning", "s": "Nhi Nguyen, Bryn Neal, Sai Sudha Piratla · pages 12–13", "k": "Federated learning LoRA fine-tuning Underwater acoustics Edge devices Privacy-preserving AI"}, {"n": 14, "l": "P13 · SatFL Explorer: An Interactive Toolkit for Understanding Federated Learning in Satellite Networks", "s": "Riley Erskine, Dara Franklin, Miguel Ayala · pages 14–15", "k": "Federated learning Satellite networks EuroSAT imagery Non-IID data AI tutor"}, {"n": 16, "l": "Inside Language Models: Interpretability & RAG", "s": "Section 3 of 6", "t": 1}, {"n": 18, "l": "P07 · ECE Learning Advisor: An Inspectable RAG System", "s": "Jose Salinas Meza, Andrew Song, Julio Luzania · pages 18–19", "k": "Retrieval-augmented generation Academic advising Embeddings Cosine similarity Explainable recommendations"}, {"n": 20, "l": "P09 · Inside a Prediction: An Interactive Tool for Learning How Transformers Predict the Next Token", "s": "Yuqi Peng, Jing Shao, Jackson Wood · pages 20–21", "k": "Transformers Logit lens Attention analysis Activation patching GPT-2 and Qwen3"}, {"n": 22, "l": "Vision-Language-Action Models & Robotics", "s": "Section 4 of 6", "t": 1}, {"n": 24, "l": "P01 · SmolVLA Toolkit: An Interactive Visual Explainer for Quantized Vision-Language-Action Policies", "s": "Parsa Mirfasihi, Sujan Ghimire · pages 24–25", "k": "Vision-language-action policies SmolVLA INT8 quantization Jetson AGX Orin LIBERO simulation"}, {"n": 26, "l": "P11 · VLA Explorer: Connecting Visual Evidence, Language, and Action", "s": "Evelyn Michelle Antunez Garrido, Robert Norris III, Jesus Emiliano Garcia Jimenez · pages 26–27", "k": "Vision-language-action CLIP Cosine similarity Heatmaps Robotics education"}, {"n": 28, "l": "P14 · VLA Model Explorer and Visualizer: An Interactive Visualization Toolkit for Vision-Language-Action Models", "s": "Hansol Ko, Wonhee Koh · pages 28–29", "k": "Vision-language-action models SmolVLA, OpenVLA and π₀ Flow matching LIBERO simulation Robot learning"}, {"n": 30, "l": "Efficient AI & Hardware Design", "s": "Section 5 of 6", "t": 1}, {"n": 32, "l": "P04 · VLSI Design Agent: An Interactive Toolkit for Verilog Generation and Verification", "s": "Harish Kumar Dharavath, Afsah Sharaf Khan, Harper Emerson Gibbs · pages 32–33", "k": "Verilog LLM agents Hardware verification Testbenches Digital design"}, {"n": 34, "l": "P08 · Hardware-Friendly Transformer Explorer", "s": "Noah Monroe, Aidan Deogracias, Andreas Yubeta · pages 34–35", "k": "Quantization Binary neural networks Spiking neural networks Transformers Hardware efficiency"}, {"n": 36, "l": "P10 · EdgeVLM Lab: Exploring How Accelerator Design Choices Shape Vision-Language Model Latency on an Edge FPGA", "s": "Lucius Casertano, Anh Tran Lecong · pages 36–37", "k": "Vision-language models FPGA accelerators Systolic arrays Roofline model Edge computing"}, {"n": 38, "l": "Healthcare & Wearable Sensing", "s": "Section 6 of 6", "t": 1}, {"n": 40, "l": "P02 · SurgCLIP Explorer: Interactive Surgical Scene Recognition and Class-Specific Grad-CAM", "s": "Xianwu Zhao, Yameng Ge, TzuChun Lin · pages 40–41", "k": "Visual analytics Interactive machine learning Explainable AI Vision-language models Surgical scene recognition Bloom’s taxonomy"}, {"n": 42, "l": "P05 · Visualizing Multimodal Medical Transformer Models", "s": "Tatiana Rastoskueva, Kaycee Ridenhour, Charlotte White · pages 42–43", "k": "Multimodal transformers BiomedCLIP Attention maps Chest X-rays and skin lesions Medical AI"}, {"n": 44, "l": "P15 · SensorDrop: Exploring Wearable Activity Recognition Under Missing Sensors", "s": "Colin Benites, Sathvik Nookala, Anthony Wilson · pages 44–45", "k": "Human activity recognition Wearable sensors Federated learning Spiking neural networks Robustness"}, {"n": 46, "l": "Thank you", "s": "All student teams"}];</script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), N=PAGES.length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+let flip=null, cur=0;
+
+// load full-size images after the first spread
+function loadAll(){document.querySelectorAll('#book img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
+
+function visible(i){ // indices shown at index i
+  if(!flip||flip.getOrientation()==='portrait'||i===0||i===N-1) return [i];
+  const a=i%2?i:i-1; return [a,a+1].filter(x=>x<N);
+}
+function update(i){
+  cur=i; const v=visible(i);
+  $('count').textContent=(v.length>1?`${v[0]+1}–${v[1]+1}`:v[0]+1)+' / '+N;
+  $('slider').value=i+1;
+  $('prev').disabled=i===0; $('next').disabled=v[v.length-1]>=N-1;
+  document.querySelectorAll('#strip button,#list button').forEach(b=>b.classList.toggle('cur',v.includes(+b.dataset.i)));
+  const t=document.querySelector(`#strip button[data-i="${v[0]}"]`); if($('strip').classList.contains('open')&&t) t.scrollIntoView({inline:'center',block:'nearest'});
+  try{history.replaceState(null,'','#p'+(i+1))}catch(e){}
+}
+function go(i){i=Math.max(0,Math.min(N-1,i)); if(flip) flip.flip(i); else {document.querySelectorAll('.fallback img')[i]?.scrollIntoView({behavior:'smooth'}); update(i)}}
+
+// contents list + search
+function renderList(q){
+  q=(q||'').trim().toLowerCase();
+  const hits=TOC.filter(p=>!q||[p.l,p.s,p.k||''].join(' ').toLowerCase().includes(q));
+  $('list').innerHTML=hits.length?hits.map(p=>`<li class="${p.t?'theme':''}"><button data-i="${p.n-1}"><span class="pn">${p.n}</span><span class="tt">${esc(p.l)}${p.s?`<span class="st">${esc(p.s)}</span>`:''}</span></button></li>`).join(''):'<li class="none">No match in the booklet.</li>';
+  update(cur);
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);if(innerWidth<900)toggle('panel','toc',false)}});
+$('q').addEventListener('input',e=>renderList(e.target.value));
+
+// thumbnails
+$('strip').innerHTML=PAGES.map(p=>`<button data-i="${p.n-1}" aria-label="Page ${p.n}"><img src="pages/t${pad(p.n)}.jpg" alt="" loading="lazy">${p.n}</button>`).join('');
+$('strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+
+function toggle(el,btn,force){const o=$(el).classList.toggle('open',force);$(btn).setAttribute('aria-pressed',o)}
+$('toc').onclick=()=>toggle('panel','toc');
+$('thumbs').onclick=()=>{toggle('strip','thumbs');update(cur)};
+$('prev').onclick=()=>flip?flip.flipPrev():go(cur-1);
+$('next').onclick=()=>flip?flip.flipNext():go(cur+1);
+$('sprev').onclick=()=>$('prev').click();$('snext').onclick=()=>$('next').click();
+$('slider').oninput=e=>go(+e.target.value-1);
+$('slider').onchange=()=>whoosh();
+$('zoom').onclick=()=>{$('zimgs').innerHTML=visible(cur).map(i=>`<img src="pages/p${pad(i+1)}.jpg" alt="Booklet page ${i+1}: ${esc(PAGES[i].l)}">`).join('');$('zoomer').classList.add('open');$('zclose').focus()};
+$('zclose').onclick=()=>$('zoomer').classList.remove('open');
+$('full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}};
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='Escape'){$('zoomer').classList.remove('open');toggle('panel','toc',false)}
+  else if(e.key==='ArrowRight'||e.key==='PageDown')$('next').click();
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')$('prev').click();
+  else if(e.key==='Home')go(0); else if(e.key==='End')go(N-1);
+});
+
+
+// page-turn sound, synthesised in the browser (no audio file)
+let ac=null, sndOn=true;
+try{sndOn=localStorage.getItem('flipSound')!=='off'}catch(e){}
+function setSnd(on){sndOn=on;$('snd').setAttribute('aria-pressed',on);$('wave').style.display=on?'':'none';$('mute').style.display=on?'none':'';try{localStorage.setItem('flipSound',on?'on':'off')}catch(e){}}
+setSnd(sndOn);
+$('snd').onclick=()=>{setSnd(!sndOn);if(sndOn)whoosh()};
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
+function whoosh(){
+  if(!sndOn)return; unlock(); if(!ac)return;
+  try{
+    const t=ac.currentTime, len=0.30, buf=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++){d[i]=Math.random()*2-1}
+    const src=ac.createBufferSource(); src.buffer=buf;
+    const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=0.8;
+    bp.frequency.setValueAtTime(700,t); bp.frequency.exponentialRampToValueAtTime(2200,t+0.156); bp.frequency.exponentialRampToValueAtTime(1100,t+len);
+    const g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.07,t+0.12);
+    g.gain.exponentialRampToValueAtTime(0.025,t+0.2); g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    src.connect(bp).connect(g).connect(ac.destination); src.start(t); src.stop(t+len);
+    // soft paper tap as the page lands
+    const b2=ac.createBuffer(1,Math.floor(ac.sampleRate*0.06),ac.sampleRate), d2=b2.getChannelData(0);
+    for(let i=0;i<d2.length;i++){d2[i]=(Math.random()*2-1)*Math.pow(1-i/d2.length,3)}
+    const s2=ac.createBufferSource(); s2.buffer=b2; const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1300;
+    const g2=ac.createGain(); g2.gain.value=0.06; s2.connect(lp).connect(g2).connect(ac.destination); s2.start(t+0.38);
+  }catch(e){}
+}
+
+const start=Math.max(0,Math.min(N-1,(parseInt((location.hash.match(/^#p(\d+)$/)||[])[1])||1)-1));
+renderList('');
+if(window.St&&St.PageFlip){
+  flip=new St.PageFlip($('book'),{width:816,height:1056,size:'stretch',minWidth:260,maxWidth:1200,minHeight:336,maxHeight:1553,showCover:true,maxShadowOpacity:.45,mobileScrollSupport:false,startPage:start,usePortrait:true,flippingTime:700});
+  flip.loadFromHTML(document.querySelectorAll('#book .page'));
+  flip.on('flip',e=>update(e.data));
+  flip.on('changeState',e=>{if(e.data==='flipping')whoosh()});
+  flip.on('changeOrientation',()=>update(flip.getCurrentPageIndex()));
+  $('loading').remove(); update(start);
+  setTimeout(loadAll,300);
+}else{
+  // library unavailable: show the pages as a scrolling column
+  $('wrap').style.width='min(100%,816px)';$('book').className='fallback';
+  $('book').innerHTML=PAGES.map(p=>`<img src="pages/p${pad(p.n)}.jpg" alt="Booklet page ${p.n}: ${esc(p.l)}" loading="lazy">`).join('');
+  $('prev').style.display=$('next').style.display='none'; $('loading').remove(); update(start); if(start) go(start);
+}
+}
+</script>
+</body>
+</html>
